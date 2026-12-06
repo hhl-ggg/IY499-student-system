@@ -72,3 +72,28 @@ def import_csv(source, destination):
             return result
         finally:
             staged.unlink(missing_ok=True)
+
+def write_csv(fname,student_data):
+        try:
+         with open(fname,student_data):
+            with open(fname,'w',newline='')as file:
+                csv_writer=csv.writer(file)
+                for student in student_data:
+                    name=student['name']
+                    section=student['section']
+                    scores = studnet['scores']
+                    row = [name, section]+list(map(str,scores))
+                    csv_writer.writerow(row)
+        except(PermissionError,IsADirectoryError):
+            print(f"error occurred when opening{fname} to write")
+        except Exception as error:
+        
+            print(f"An unexpected error occurred:{e}")
+
+def filter_section(student_data, section_name):
+    return[student for student in student_data if student['section']==section_name]
+def filter_average (student_data, min_inc, max_exc):
+    return[
+        student for student in student_data
+        if min_inc <=student['average']< max_exc
+    ]
