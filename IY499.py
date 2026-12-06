@@ -97,3 +97,45 @@ def filter_average (student_data, min_inc, max_exc):
         student for student in student_data
         if min_inc <=student['average']< max_exc
     ]
+
+def split_section(fname):
+    student_date= read_csv(fname)
+    if stduent_data is None :
+        return
+    sections= {student['section']for student in student_data}
+    if '.'in fname :
+        base_name =fname.rsplit('.',1)[0]
+    else:
+        base_name = fname
+    for section_name in sections:
+        section_data =filter_section(student_data, section_name)
+        output_file= f"{base_name}_section_{section_name}.csv"
+        write_csv(output_file,section_data)
+def get_stats(nums):
+    mean= sum(nums)/ len(nums)
+    minimum= min(nums)
+    maximum= max (nums)
+    rng = maximum - minimum
+    std_dev =  (sum [(n-mean)** 2 for n in nums]/ len(nums)) ** 0.5
+    return{
+
+         "mean":mean,
+         "std_dev":std_dev,
+         "min":minimum,
+         "max":maximun,
+          "range":rng
+}
+def get_assignment_stats(student_data):
+    averages = [student['average'] for student in student_data]
+
+    return_list = [get_stats(averages)]
+
+    num_assignments = len(student_data[0]['scores'])
+
+    for i in range(num_assignments):
+
+        scores = [student['scores'][i] for student in student_data]
+
+        return_list.append(get_stats(scores))
+
+    return return_list
