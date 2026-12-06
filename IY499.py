@@ -7,20 +7,26 @@ import math
 import shutil
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-#file location
+# Keep the imported copy beside this script under the name scores.csv.
 ACTIVE_FILE = Path(__file__).with_name("scores.csv")
 #file reading and  identification
 def load_score(path):
 
     with open(path,newline="",encoding="utf-8-sig")as file:
         rows = csv.reader(file, strict=True)
+# Read the first row, defaulting to []. Strip whitespace from both ends of each
+ # field
         first = next(rows, [])
         headings= [value.strip() for value in first]
         keys = [value .casefold().replace("","").replace("_","") for value in headings]
+# Assume a header if Name is present and there are fewer than three fields or a
+# non-number from the third field onward.
         has_header = "name" in keys and (len(first) < 3 or not all(is_number(v) for v in first[2:]))
         if has_header:
             if len(set(keys)) != len(keys) or " " in keys:
                 raise ValueError("colum headings must be unique and non-empty")
+# Without a header, expect name and section first, then label the scores
+# Assignment1, Assignment2 and so on.
             name_index = keys .index("name")
             section_index =keys .index ("section")if "section" in keys else None
             indices=[i for i, key in enumerate(keys)
@@ -32,7 +38,7 @@ def load_score(path):
             subjects=[f"Assignment{i + 1}"for i in range (len(indices))]
             file.seek(0)
             rows = csv .reader(file ,strict = True)
-#date validation and processing
+#Validate records and calculate each student's average
         if not subjects:
             raise ValueError("include at least one score column")
         students=[]
@@ -43,6 +49,8 @@ def load_score(path):
                 raise ValueError(f"check the name and column count online{rows.line_num}")
             if not all (is_number(row[i]) for i in indices):
                 raise ValueError(f"expected numeric scores on line {rows.line_num}")
+# Convert scores to floats. Store one dictionary per student and round the
+# average to three decimal places.
             scores=[float(row[i]) for i in indices]
             students.append(dict(
                 name=row[name_index],
@@ -64,7 +72,7 @@ def read_csv(fname):
     except (OSError,ValueError,csv.Error) as error:
         print(error)
         return None
-
+#Import a new CSV and replace the active copy
 def import_csv(source, destination):
     with NamedTemporaryFile(dir=destination.parent, delete=False)as temp:
         staged =Path(temp.name)
@@ -115,6 +123,7 @@ def split_section(fname):
         output_file= f"{base_name}_section_{section_name}.csv"
         write_csv(output_file,section_data)
 def get_stats(nums):
+# Find the mean, minimum, maximum and range of a non-empty list.
     mean= sum(nums)/ len(nums)
     minimum= min(nums)
     maximum= max (nums)
@@ -128,6 +137,8 @@ def get_stats(nums):
          "max":maximum,
           "range":rng
 }
+# The first summary covers student averages. The rest cover individual subjects in column
+# order.
 def get_assignment_stats(student_data):
     averages = [student['average'] for student in student_data]
 
@@ -143,8 +154,7 @@ def get_assignment_stats(student_data):
 
     return return_list
 
-
-
+# I edited it in Visual Tkinter and exported the Tkinter code below.
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
@@ -197,6 +207,8 @@ split_button = ttk.Button(root, text="Split by Section")
 split_button.place(x=174, y=582, width=164, height=34)
 status_label = tk.Label(root, text="0 records displayed", anchor="e", bg="#f3f5f8", fg="#41566e")
 status_label.place(x=350, y=582, width=586, height=34)
+
+
 subjects = []
 students = []
 def choose_csv():
@@ -227,7 +239,7 @@ def choose_csv():
         # Clear previous records
         result_table.delete(*result_table.get_children())
 
-        # Configure column headings
+        # Place subject columns between Section and Average to match the imported file.
         columns = ["Name", "Section"] + subjects + ["Average"]
         result_table.configure(columns=columns)
 
@@ -263,7 +275,7 @@ def apply_filter():
 
         if minimum >= maximum:
             raise ValueError("Invalid average range.")
-
+# Start with all students each time. Filter by section if selected, then by average.
         results = students
 
         if selected_section not in ("", "All sections"):
@@ -296,6 +308,7 @@ def apply_filter():
 
 
 filter_button.configure(command=apply_filter)
+# Select all sections, clear both entries and run the same filter to restore the full list.
 def reset_filter():
     section_selector.set("All sections")
     min_entry.delete(0, "end")
