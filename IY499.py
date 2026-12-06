@@ -31,4 +31,44 @@ def load_score(path):
             indices = list(range(2, len(first)))
             subjects=[f"Assignment{i + 1}"for i in range (len(indices))]
             file.seek(0)
-            rows = csv .reader(file ,strict = Ture)
+            rows = csv .reader(file ,strict = True)
+#date validation and processing
+        if not subjects:
+            raise ValueError("include at least one score column")
+        student=[]
+        for row in rows:
+            if not row:
+                continue
+            if len(row) != len(first) or not row [name_index]. strip():
+                raise ValueError(f"check the name and column count online{rows.line_num}")
+            if not all (is_number(row[i]) for i in indices):
+                raise ValueError(f"expected numeric scores on line {rows.line_num}")
+            scores=[float(row[i]) for i in indices]
+            students.append(dict(name=row[name_index]),
+                            section=row[section_index] if section_index is not None else"",
+                            scores=scores, average= round(sum(scores)/ len(scores),3))
+if not students:
+    raise ValueError("the file contains no student records.")
+return subjects,student
+def is_number(value):
+    try:
+        return math.isfinite(float(value))
+    except ValueError:
+        return False
+def read_csv(fname):
+    try:
+        return load_score(fname)[1]
+    except (OSError,ValueError,csv.Error) as error:
+        print(error)
+        return None
+
+def import_csv(source, destination):
+    with NamedTemporaryFile(dir=destination.parent, delete=False)as temp:
+        staged =Path(temp.name)
+        try:
+            shutil.copyfile(source,staged)
+            result=load_score(staged)
+            staged.replace(destination)
+            return result
+        finally:
+            staged.unlink(missing_ok=True)
